@@ -1,0 +1,170 @@
+:root {
+  --fm-overlay-bg: linear-gradient(145deg, rgba(11, 21, 39, 0.96), rgba(7, 41, 85, 0.88));
+  --fm-overlay-border: rgba(255, 255, 255, 0.2);
+  --fm-overlay-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+  --fm-translated-color: #f8fbff;
+  --fm-original-color: #bbcbdf;
+}
+
+#fm-translator-overlay {
+  position: fixed;
+  left: 50%;
+  transform: translate(-50%, 10px) scale(0.98);
+  z-index: 2147483647;
+  pointer-events: none;
+  text-align: center;
+  max-width: min(84vw, 980px);
+  min-width: 240px;
+  padding: 12px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--fm-overlay-border);
+  background: var(--fm-overlay-bg);
+  box-shadow: var(--fm-overlay-shadow);
+  backdrop-filter: blur(10px) saturate(1.1);
+  font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  transition: opacity 180ms ease, transform 200ms ease;
+  will-change: opacity, transform;
+  contain: layout style paint;
+}
+
+#fm-translator-overlay.fm-visible {
+  opacity: 1;
+  animation: subtitleSlideIn 300ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes subtitleSlideIn {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 30px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* --- Subtitle Visual Themes --- */
+
+/* 1. Theme Glass (Modern Frosted Glass) */
+#fm-translator-overlay.theme-glass {
+  --fm-overlay-bg: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.88));
+  --fm-overlay-border: rgba(255, 255, 255, 0.15);
+  --fm-overlay-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+  --fm-translated-color: #f8fafc;
+  --fm-original-color: #94a3b8;
+  backdrop-filter: blur(20px) saturate(180%) brightness(1.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), var(--fm-overlay-shadow);
+}
+
+/* 2. Theme Netflix (Cinema Style) */
+#fm-translator-overlay.theme-netflix {
+  --fm-overlay-bg: transparent;
+  --fm-overlay-border: transparent;
+  --fm-overlay-shadow: none;
+  --fm-translated-color: #ffffff;
+  --fm-original-color: #e2e8f0;
+  backdrop-filter: none;
+  box-shadow: none;
+  border: none;
+}
+#fm-translator-overlay.theme-netflix .fm-translator-translated {
+  font-family: 'Roboto', 'Arial', sans-serif;
+  font-weight: 700;
+  font-size: 1.15em;
+  text-shadow: 0px 0px 4px #000, -2px -2px 0px #000, 2px -2px 0px #000, -2px 2px 0px #000, 2px 2px 0px #000, 0px 3px 6px rgba(0,0,0,0.9);
+}
+#fm-translator-overlay.theme-netflix .fm-translator-original {
+  font-family: 'Roboto', 'Arial', sans-serif;
+  font-weight: 500;
+  text-shadow: 0px 0px 3px #000, -1px -1px 0px #000, 1px -1px 0px #000, -1px 1px 0px #000, 1px 1px 0px #000;
+}
+
+/* 3. Theme Contrast (High Visibility Yellow) */
+#fm-translator-overlay.theme-contrast {
+  --fm-overlay-bg: #000000;
+  --fm-overlay-border: #ffffff;
+  --fm-overlay-shadow: 0 10px 20px rgba(0,0,0,0.5);
+  --fm-translated-color: #ffff00;
+  --fm-original-color: #ffffff;
+  backdrop-filter: none;
+  border: 3px solid #ffffff;
+  border-radius: 8px;
+}
+#fm-translator-overlay.theme-contrast .fm-translator-translated {
+  font-weight: 800;
+  text-shadow: none;
+}
+#fm-translator-overlay.theme-contrast .fm-translator-original {
+  font-weight: 600;
+  text-shadow: none;
+}
+
+/* 4. Theme Cyberpunk (Glowing Neon) */
+#fm-translator-overlay.theme-cyberpunk {
+  --fm-overlay-bg: rgba(2, 8, 20, 0.96);
+  --fm-overlay-border: #06b6d4;
+  --fm-overlay-shadow: 0 0 18px rgba(6, 182, 212, 0.5);
+  --fm-translated-color: #22d3ee;
+  --fm-original-color: #fb7185;
+  backdrop-filter: blur(6px);
+  border-radius: 6px;
+  border: 2px solid #06b6d4;
+}
+#fm-translator-overlay.theme-cyberpunk .fm-translator-translated {
+  font-weight: 700;
+  text-shadow: 0 0 6px rgba(6, 182, 212, 0.6);
+}
+#fm-translator-overlay.theme-cyberpunk .fm-translator-original {
+  font-weight: 700;
+  text-shadow: 0 0 6px rgba(244, 63, 94, 0.6);
+}
+
+#fm-translator-overlay.fm-position-bottom {
+  bottom: 84px;
+  top: auto;
+}
+
+#fm-translator-overlay.fm-position-top {
+  top: 74px;
+  bottom: auto;
+}
+
+#fm-translator-overlay.fm-visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.fm-translator-original {
+  color: var(--fm-original-color);
+  font-size: 0.75em;
+  margin-bottom: 4px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.fm-translator-translated {
+  color: var(--fm-translated-color);
+  font-weight: 650;
+  text-shadow: 0 2px 12px rgba(1, 8, 18, 0.45);
+  transition: color 0.2s ease;
+}
+
+@media (max-width: 768px) {
+  #fm-translator-overlay {
+    max-width: 92vw;
+    min-width: 180px;
+    padding: 10px 14px;
+    border-radius: 12px;
+  }
+
+  #fm-translator-overlay.fm-position-bottom {
+    bottom: 68px;
+  }
+
+  #fm-translator-overlay.fm-position-top {
+    top: 62px;
+  }
+}

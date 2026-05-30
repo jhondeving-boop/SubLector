@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FM Subtitle Translator Pro</title>
+  <!-- Import Outfit and Inter fonts from Google Fonts for premium typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  
+  <style>
+    :root {
+      /* Core Brand Colors */
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-light: #60a5fa;
+      
+      /* Backgrounds & Surfaces */
+      --bg-glass: rgba(15, 23, 42, 0.45);
+      --bg-darker: rgba(7, 11, 25, 0.8);
+      --border-glass: rgba(255, 255, 255, 0.08);
+      --border-light: rgba(255, 255, 255, 0.12);
+      
+      /* Text Colors */
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      
+      /* Typography */
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Sans', 'Segoe UI', monospace;
+      
+      /* Spacing System (8px base) */
+      --spacing-xs: 4px;
+      --spacing-sm: 8px;
+      --spacing-md: 12px;
+      --spacing-lg: 16px;
+      --spacing-xl: 24px;
+      --spacing-2xl: 32px;
+      
+      /* Animation Timings */
+      --duration-fast: 150ms;
+      --duration-normal: 250ms;
+      --duration-slow: 400ms;
+      --ease-smooth: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+      
+      /* Shadows */
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.15);
+      --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.35);
+      --shadow-xl: 0 30px 60px rgba(0, 0, 0, 0.5);
+      
+      /* Transitions */
+      --transition-fast: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+      --transition-normal: all var(--duration-normal) var(--ease-standard);
+      --transition-slow: all var(--duration-slow) var(--ease-standard);
+    }
+
+    /* Apply tokens throughout */
+
+    body {
+      margin: 0;
+      width: 340px;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #091124 0%, #111a33 50%, #060b18 100%);
+      color: var(--text);
+      padding: 14px;
+      box-sizing: border-box;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      background: var(--bg-glass);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      padding: 14px;
+      backdrop-filter: blur(14px) saturate(140%);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #60a5fa, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+    }
+
+    .version {
+      font-size: 10px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    /* Live Status Badge */
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(10, 18, 38, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      font-size: 11px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--text-muted);
+      box-shadow: 0 0 6px var(--text-muted);
+      transition: all 0.3s ease;
+    }
+
+    .status-dot.active {
+      background-color: #10b981;
+      box-shadow: 0 0 10px #10b981;
+      animation: pulse 1.6s infinite alternate;
+    }
+
+    .status-dot.speaking {
+      background-color: #3b82f6;
+      box-shadow: 0 0 10px #3b82f6;
+      animation: pulse 0.8s infinite alternate;
+    }
+
+    .status-dot.paused {
+      background-color: #f59e0b;
+      box-shadow: 0 0 10px #f59e0b;
+    }
+
+    .status-dot.error {
+      background-color: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+    }
+
+    #runtimeState {
+      font-weight: 600;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 0.6; }
+      100% { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* Tab controls */
+    .tabs {
+      display: flex;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 7px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      font-family: inherit;
+    }
+
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.08);
+      color: #60a5fa;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Tab content container */
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Settings Rows */
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+    }
+
+    .row + .row {
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .info-label {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label, .label-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+
+    .label-desc {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Beautiful Toggle Switches */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-toggle {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(255, 255, 255, 0.08);
+      transition: .25s ease;
+      border-radius: 34px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .slider-toggle:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #e2e8f0;
+      transition: .25s ease;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    input:checked + .slider-toggle {
+      background-color: #2563eb;
+      border-color: #3b82f6;
+      box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
+    }
+
+    input:checked + .slider-toggle:before {
+      transform: translateX(16px);
+      background-color: #ffffff;
+    }
+
+    /* Range and sliders */
+    input[type='range'] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 110px;
+      background: rgba(255, 255, 255, 0.1);
+      height: 5px;
+      border-radius: 10px;
+      outline: none;
+      accent-color: var(--accent);
+    }
+
+    input[type='range']::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #60a5fa;
+      cursor: pointer;
+      border: 1px solid #ffffff;
+      box-shadow: 0 0 6px rgba(59, 130, 246, 0.4);
+      transition: transform 0.1s ease;
+    }
+
+    input[type='range']::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .meter {
+      min-width: 44px;
+      text-align: right;
+      font-size: 11px;
+      color: #93c5fd;
+      font-family: monospace;
+      font-weight: 500;
+    }
+
+    /* Select styles */
+    select {
+      min-width: 120px;
+      max-width: 160px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.8);
+      color: #f1f5f9;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 6px rgba(59, 130, 246, 0.3);
+    }
+
+    /* Glossary Section */
+    .glossary-form {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .glossary-form input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 7px 10px;
+      font-size: 11px;
+      font-family: inherit;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .glossary-form input:focus {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .glossary-form button {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      padding: 7px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .glossary-form button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+    }
+
+    .glossary-list-container {
+      margin-top: 8px;
+    }
+
+    .glossary-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .glossary-count {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 6px;
+      border-radius: 8px;
+      font-size: 9px;
+    }
+
+    .glossary-list {
+      max-height: 150px;
+      overflow-y: auto;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 4px;
+    }
+
+    .glossary-list::-webkit-scrollbar {
+      width: 4px;
+    }
+    .glossary-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+    }
+
+    .glossary-empty {
+      color: var(--text-muted);
+      font-size: 10px;
+      text-align: center;
+      padding: 20px 0;
+      font-style: italic;
+    }
+
+    .glossary-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 6px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .glossary-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .glossary-words {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      max-width: 85%;
+    }
+
+    .glossary-en {
+      font-weight: 600;
+      color: #93c5fd;
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .glossary-arrow {
+      color: #475569;
+      font-size: 9px;
+    }
+
+    .glossary-es {
+      color: #cbd5e1;
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .glossary-del {
+      background: none;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      padding: 2px 6px;
+      font-weight: bold;
+      font-size: 13px;
+      line-height: 1;
+      border-radius: 4px;
+      transition: background 0.2s ease;
+    }
+
+    .glossary-del:hover {
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    /* Glossary pagination */
+    .glossary-pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glossary-page-btn {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 6px;
+      color: #60a5fa;
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .glossary-page-btn:hover {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: rgba(59, 130, 246, 0.5);
+    }
+
+    .glossary-page-info {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    /* Buttons block */
+    .button-group {
+      margin-top: var(--spacing-lg);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--spacing-md);
+    }
+
+    button.primary-btn {
+      grid-column: span 2;
+      background: linear-gradient(135deg, var(--accent), #1d4ed8);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition-normal);
+      box-shadow: var(--shadow-md);
+      font-family: inherit;
+    }
+
+    button.primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    button.action-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      color: #e2e8f0;
+      padding: 8px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    button.action-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .hint-bar {
+      margin-top: 14px;
+      font-size: 10px;
+      line-height: 1.4;
+      color: var(--text-muted);
+      text-align: center;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    /* Error / Status Text */
+    #status {
+      margin: 8px 0 0 0;
+      font-size: 10px;
+      color: #93c5fd;
+      text-align: center;
+      font-weight: 500;
+      min-height: 12px;
+    }
+
+    /* Toast Notifications */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      font-size: 12px;
+      font-weight: 500;
+      z-index: 10001;
+      animation: toastSlideIn 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-width: 280px;
+      word-wrap: break-word;
+    }
+
+    .toast.toast-success {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: #10b981;
+    }
+
+    .toast.toast-error {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.3);
+      color: #ef4444;
+    }
+
+    .toast.toast-warning {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.3);
+      color: #f59e0b;
+    }
+
+    .toast.toast-info {
+      background: rgba(59, 130, 246, 0.1);
+      border-color: rgba(59, 130, 246, 0.3);
+      color: #60a5fa;
+    }
+
+    @keyframes toastSlideIn {
+      from {
+        transform: translateX(380px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes toastSlideOut {
+      from {
+        transform: translateX(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateX(380px);
+        opacity: 0;
+      }
+    }
+
+    .toast.removing {
+      animation: toastSlideOut 250ms ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1>FM Subtitle Translator</h1>
+      <span class="version">v1.1.0</span>
+    </header>
+
+    <!-- Pulse status indicator -->
+    <div class="status-badge">
+      <div id="statusDot" class="status-dot"></div>
+      <div id="runtimeState">Estado: Inicializando...</div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="general">Ajustes</button>
+      <button class="tab-btn" data-tab="voice">Voz / Audio</button>
+      <button class="tab-btn" data-tab="glossary">Glosario</button>
+    </nav>
+
+    <!-- TAB 1: GENERAL SETTINGS -->
+    <div id="tab-general" class="tab-content active">
+      <div class="row">
+        <div class="info-label">
+          <span class="label-title">Traducción automática</span>
+          <span class="label-desc">Traducir subtítulos al inglés en vivo</span>
+        </div>
+        <label class="switch">
+          <input id="enabled" type="checkbox" />
+          <span class="slider-toggle"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <div class="info-label">
+          <span class="label-title">Mostrar original (Bilingüe)</span>
+          <span class="label-desc">Mostrar inglés arriba del español</span>
+        </div>
+        <label class="switch">
+          <input id="bilingual" type="checkbox" />
+          <span class="slider-toggle"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <div class="info-label">
+          <span class="label-title">Mostrar subtítulos en pantalla</span>
+          <span class="label-desc">Mostrar overlay con la traducción</span>
+        </div>
+        <label class="switch">
+          <input id="showOverlay" type="checkbox" />
+          <span class="slider-toggle"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <div class="info-label">
+          <span class="label-title">Ocultar subtítulo original</span>
+          <span class="label-desc">Ocultar las letras nativas del video</span>
+        </div>
+        <label class="switch">
+          <input id="hideNativeCaptions" type="checkbox" />
+          <span class="slider-toggle"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <span class="label-title">Tamaño de letra</span>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <input id="fontSize" type="range" min="14" max="34" step="1" />
+          <span id="fontSizeValue" class="meter">--</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label-title">Posición del subtítulo</span>
+        <select id="position">
+          <option value="auto">Automático (Inteligente)</option>
+          <option value="bottom">Abajo (Bottom)</option>
+          <option value="top">Arriba (Top)</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <div class="info-label">
+          <span class="label-title">Altura del subtítulo</span>
+          <span class="label-desc">Ajuste fino de altura flotante</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <input id="verticalOffset" type="range" min="5" max="95" step="1" />
+          <span id="verticalOffsetValue" class="meter">--</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label-title">Tema visual</span>
+        <select id="theme">
+          <option value="glass">Modern Glass (Cristal)</option>
+          <option value="netflix">Netflix Minimal (Cine)</option>
+          <option value="contrast">High Contrast (Contraste)</option>
+          <option value="cyberpunk">Cyberpunk Glow (Neón)</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <span class="label-title">Opacidad del fondo</span>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <input id="opacity" type="range" min="60" max="100" step="1" />
+          <span id="opacityValue" class="meter">--</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: TTS VOICE & AUDIO SETTINGS -->
+    <div id="tab-voice" class="tab-content">
+      <div class="row">
+        <div class="info-label">
+          <span class="label-title">Leer traducción en voz alta</span>
+          <span class="label-desc">Activar el síntesis de voz en español</span>
+        </div>
+        <label class="switch">
+          <input id="speechEnabled" type="checkbox" />
+          <span class="slider-toggle"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <span class="label-title">Voz en español</span>
+        <select id="voiceName">
+          <option value="">Buscando voces...</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <div class="info-label">
+          <span class="label-title">Velocidad</span>
+          <span class="label-desc">Ajuste de velocidad base</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <input id="speechRate" type="range" min="0.7" max="1.5" step="0.05" />
+          <span id="speechRateValue" class="meter">--</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label-title">Volumen</span>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <input id="speechVolume" type="range" min="0.2" max="1" step="0.05" />
+          <span id="speechVolumeValue" class="meter">--</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label-title">Tono de voz</span>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <input id="speechPitch" type="range" min="0.7" max="1.3" step="0.05" />
+          <span id="speechPitchValue" class="meter">--</span>
+        </div>
+      </div>
+      
+      <div class="hint-bar" style="margin-top: 10px;">
+        💡 <b>Sincronización Inteligente:</b> La velocidad de la voz se adaptará en tiempo real si aceleras el reproductor a 1.25x o 1.5x.
+      </div>
+    </div>
+
+    <!-- TAB 3: CUSTOM TECHNICAL GLOSSARY -->
+    <div id="tab-glossary" class="tab-content">
+      <div class="info-label" style="margin-bottom: 8px;">
+        <span class="label-title">Glosario Técnico Personalizado</span>
+        <span class="label-desc">Fuerza traducciones de palabras específicas</span>
+      </div>
+
+      <div class="glossary-form">
+        <input type="text" id="glossaryEn" placeholder="Inglés (ej. array)" />
+        <input type="text" id="glossaryEs" placeholder="Español (ej. arreglo)" />
+        <button type="button" id="glossaryAdd">Añadir</button>
+      </div>
+
+      <div class="glossary-list-container">
+        <div class="glossary-title">
+          <span>Términos actuales</span>
+          <span id="glossaryCount" class="glossary-count">0</span>
+        </div>
+        <div class="glossary-list" id="glossaryList">
+          <div class="glossary-empty">No hay términos personalizados añadidos aún.</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 12px; display: flex; gap: 6px;">
+        <button id="glossaryExport" class="action-btn" type="button" style="flex: 1; padding: 6px; font-size: 10px;">💾 Exportar</button>
+        <button id="glossaryImport" class="action-btn" type="button" style="flex: 1; padding: 6px; font-size: 10px;">📂 Importar</button>
+        <input type="file" id="glossaryFileInput" accept=".json" style="display: none;" />
+      </div>
+    </div>
+
+    <!-- Shared buttons in footer -->
+    <div class="button-group">
+      <button id="testOverlay" class="action-btn" type="button">Probar subtítulo</button>
+      <button id="testVoice" class="action-btn" type="button">Probar voz</button>
+      <button id="restartDetector" class="primary-btn" type="button">Reiniciar detector de video</button>
+    </div>
+
+    <p id="status"></p>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

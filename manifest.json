@@ -1,0 +1,103 @@
+{
+  "manifest_version": 3,
+  "name": "FM Subtitle Translator Pro",
+  "version": "1.2.0",
+  "description": "Traduce subtítulos de cualquier plataforma de cursos de inglés a español en tiempo real con voz inteligente.",
+  "permissions": ["storage", "activeTab", "tts", "scripting"],
+  "host_permissions": [
+    "https://*/*",
+    "https://translate.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://frontendmasters.com/*",
+        "https://*.frontendmasters.com/*",
+        "https://scrimba.com/*",
+        "https://*.scrimba.com/*",
+        "https://www.udemy.com/*",
+        "https://udemy.com/*",
+        "https://www.coursera.org/*",
+        "https://coursera.org/*",
+        "https://www.youtube.com/*",
+        "https://youtube.com/*",
+        "https://platzi.com/*",
+        "https://www.platzi.com/*",
+        "https://www.edx.org/*",
+        "https://edx.org/*",
+        "https://www.linkedin.com/learning/*",
+        "https://www.pluralsight.com/*",
+        "https://pluralsight.com/*",
+        "https://www.codecademy.com/*",
+        "https://codecademy.com/*",
+        "https://www.khanacademy.org/*",
+        "https://khanacademy.org/*",
+        "https://egghead.io/*",
+        "https://www.egghead.io/*",
+        "https://www.domestika.org/*",
+        "https://domestika.org/*",
+        "https://www.skillshare.com/*",
+        "https://skillshare.com/*",
+        "https://www.masterclass.com/*",
+        "https://masterclass.com/*",
+        "https://laracasts.com/*",
+        "https://www.laracasts.com/*",
+        "https://app.codesignal.com/*",
+        "https://leetcode.com/*",
+        "https://www.freecodecamp.org/*",
+        "https://learn.microsoft.com/*",
+        "https://developer.mozilla.org/*",
+        "https://www.twitch.tv/*"
+      ],
+      "js": ["translator.js", "overlay.js", "content.js"],
+      "css": ["styles.css"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["styles.css"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "commands": {
+    "toggle-translation": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+T",
+        "mac": "Command+Shift+T"
+      },
+      "description": "Activar/desactivar traducción"
+    },
+    "toggle-voice": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+V",
+        "mac": "Command+Shift+V"
+      },
+      "description": "Activar/desactivar lectura de voz"
+    },
+    "open-popup": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+O",
+        "mac": "Command+Shift+O"
+      },
+      "description": "Abrir panel de control"
+    }
+  }
+}
